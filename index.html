@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Носов Пётр Дмитриевич — Резюме выпускника</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Подключение шрифта Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Иконки Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Стили для режима редактирования */
+    [contenteditable="true"] {
+      outline: 2px dashed #6366f1;
+      outline-offset: 4px;
+      border-radius: 6px;
+      background-color: rgba(99, 102, 241, 0.04);
+      transition: all 0.2s ease;
+    }
+    [contenteditable="true"]:focus {
+      outline: 2px solid #4f46e5;
+      background-color: rgba(99, 102, 241, 0.08);
+    }
+
+    /* Стили для аккуратной печати / сохранения в PDF */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      section {
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
+        break-inside: avoid;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+        border: 1px solid #e5e7eb !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- Уведомление (Toast) для копирования и переключения режимов -->
+  <div id="toast" class="no-print fixed bottom-20 right-4 sm:right-6 z-50 transform translate-y-6 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-message">Скопировано в буфер обмена</span>
+  </div>
+
+  <!-- Плавающая кнопка режима редактирования -->
+  <div class="no-print fixed bottom-4 right-4 sm:right-6 z-40">
+    <button id="toggle-edit-btn" type="button" class="group flex items-center gap-2 bg-white hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 hover:border-slate-900 px-4 py-2.5 rounded-full shadow-md transition-all duration-200 text-sm font-medium cursor-pointer">
+      <i data-lucide="pencil" id="edit-icon" class="w-4 h-4 text-brand-600 group-hover:text-white transition-colors"></i>
+      <span id="edit-btn-text">Редактировать текст</span>
+    </button>
+  </div>
+
+  <!-- Навигация (Header) -->
+  <header class="no-print sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 font-bold text-slate-900 tracking-tight">
+        <span class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-sm font-extrabold">НП</span>
+        <span class="hidden sm:inline">Носов Пётр</span>
+      </a>
+
+      <!-- Десктопное меню -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#about" class="hover:text-brand-600 transition-colors">Обо мне</a>
+        <a href="#education" class="hover:text-brand-600 transition-colors">Образование</a>
+        <a href="#skills" class="hover:text-brand-600 transition-colors">Навыки</a>
+        <a href="#soft-skills" class="hover:text-brand-600 transition-colors">Качества</a>
+        <a href="#contacts" class="hover:text-brand-600 transition-colors">Контакты</a>
+      </nav>
+
+      <!-- Кнопка быстрого действия в шапке -->
+      <div class="flex items-center gap-2">
+        <a href="#contacts" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors shadow-sm">
+          <span>Связаться</span>
+        </a>
+        <!-- Кнопка мобильного меню -->
+        <button id="mobile-menu-btn" type="button" aria-label="Открыть меню" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Выпадающее мобильное меню -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1">
+      <a href="#about" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600">Обо мне</a>
+      <a href="#education" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600">Образование</a>
+      <a href="#skills" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600">Профессиональные навыки</a>
+      <a href="#soft-skills" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600">Личные качества</a>
+      <a href="#contacts" class="mobile-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600">Контакты</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Главный экран (Hero) -->
+    <section class="relative overflow-hidden bg-white border-b border-slate-200/80 pt-12 pb-16 sm:pt-20 sm:pb-24">
+      <!-- Декоративный фон -->
+      <div class="no-print absolute inset-0 bg-[radial-gradient(#e0e7ff_1px,transparent_1px)] [background-size:24px_24px] opacity-60 pointer-events-none"></div>
+
+      <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-10">
+          <!-- Текстовый блок -->
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs sm:text-sm font-semibold mb-6">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="editable">Открыт к предложениям о работе и стажировке</span>
+            </div>
+
+            <h1 class="editable text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+              Носов Пётр Дмитриевич
+            </h1>
+
+            <p class="editable text-lg sm:text-xl font-semibold text-brand-600 mb-5">
+              Начинающий IT-специалист / Системный администратор / Специалист технической поддержки
+            </p>
+
+            <p class="editable text-base sm:text-lg text-slate-600 leading-relaxed mb-8">
+              Выпускник Сургутского политехнического колледжа (СПК) по специальности «Компьютерные системы и комплексы». Уверенно разбираюсь в аппаратной части ПК, настройке локальных сетей и графическом оформлении.
+            </p>
+
+            <!-- Кнопки действий -->
+            <div class="no-print flex flex-wrap items-center gap-3.5">
+              <a href="#contacts" class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-3.5 rounded-xl shadow-sm transition-all duration-200">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Связаться</span>
+              </a>
+              <button type="button" onclick="window.print()" class="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200/80 text-slate-800 font-semibold px-6 py-3.5 rounded-xl transition-all duration-200 cursor-pointer">
+                <i data-lucide="printer" class="w-4 h-4 text-slate-600"></i>
+                <span>Скачать / Распечатать PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Карточка-визитка / Аватар -->
+          <div class="shrink-0 flex justify-center md:justify-end">
+            <div class="w-64 sm:w-72 bg-slate-50 border border-slate-200/90 rounded-3xl p-6 shadow-sm">
+              <div class="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-800 text-white flex items-center justify-center text-3xl font-extrabold tracking-wider shadow-md mb-5">
+                ПН
+              </div>
+              <div class="text-center space-y-1.5">
+                <p class="editable font-bold text-slate-900 text-base">г. Сургут</p>
+                <p class="editable text-xs font-medium text-slate-500">СПК • Группа 518</p>
+              </div>
+              <div class="mt-5 pt-5 border-t border-slate-200/80 grid grid-cols-2 gap-2 text-center">
+                <div class="bg-white rounded-xl p-2.5 border border-slate-100">
+                  <p class="text-xs text-slate-400">Специальность</p>
+                  <p class="editable text-xs font-bold text-slate-800 mt-0.5">КСК</p>
+                </div>
+                <div class="bg-white rounded-xl p-2.5 border border-slate-100">
+                  <p class="text-xs text-slate-400">Формат</p>
+                  <p class="editable text-xs font-bold text-slate-800 mt-0.5">Офис / Гибрид</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Блок «Обо мне» -->
+    <section id="about" class="py-14 sm:py-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
+            <i data-lucide="user" class="w-5 h-5"></i>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Обо мне</h2>
+        </div>
+
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <p class="editable text-base sm:text-lg text-slate-700 leading-relaxed">
+            Ответственный и технически подкованный специалист из г. Сургут (выпускник СПК, группа 518). Имею практический опыт сборки, диагностики и настройки компьютерного оборудования, развёртывания и конфигурации ОС Windows, а также моделирования сетевой инфраструктуры. Быстро осваиваю новое ПО, умею работать как с «железом», так и с визуальным контентом.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Блок «Образование» -->
+    <section id="education" class="py-14 sm:py-20 bg-white border-y border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Образование</h2>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-6 border-b border-slate-200/80">
+            <div>
+              <span class="inline-block text-xs font-semibold uppercase tracking-wider text-brand-600 bg-brand-50 px-2.5 py-1 rounded-md mb-2">
+                Среднее профессиональное образование
+              </span>
+              <h3 class="editable text-xl sm:text-2xl font-bold text-slate-900">
+                Сургутский политехнический колледж (СПК)
+              </h3>
+              <p class="editable text-base font-medium text-slate-700 mt-1">
+                Специальность: Компьютерные системы и комплексы (группа 518)
+              </p>
+            </div>
+            <div class="shrink-0">
+              <span class="editable inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700">
+                <i data-lucide="award" class="w-4 h-4 text-brand-600"></i>
+                Выпускник
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-6">
+            <h4 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3">
+              Ключевые дисциплины
+            </h4>
+            <div class="flex flex-wrap gap-2.5">
+              <span class="editable px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700">
+                Компьютерные сети
+              </span>
+              <span class="editable px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700">
+                Техническое обслуживание и ремонт компьютерных систем
+              </span>
+              <span class="editable px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700">
+                Электротехника и схемотехника
+              </span>
+              <span class="editable px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700">
+                Графический дизайн
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Блок «Профессиональные навыки (Hard Skills)» -->
+    <section id="skills" class="py-14 sm:py-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Профессиональные навыки</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Hard Skills и практические инструменты</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Карточка 1: Администрирование и ОС -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col justify-between hover:border-brand-300 transition-colors">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5">
+                <i data-lucide="monitor-cog" class="w-5 h-5"></i>
+              </div>
+              <h3 class="editable text-lg font-bold text-slate-900 mb-3">
+                Администрирование и ОС
+              </h3>
+              <p class="editable text-sm text-slate-600 leading-relaxed mb-5">
+                Установка, настройка и оптимизация Windows, работа с BIOS/UEFI, диагностика неисправностей ПК и комплектующих.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
+              <span class="editable px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Windows</span>
+              <span class="editable px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">BIOS / UEFI</span>
+              <span class="editable px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Сборка и ремонт ПК</span>
+            </div>
+          </div>
+
+          <!-- Карточка 2: Сети и схемотехника -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col justify-between hover:border-brand-300 transition-colors">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center mb-5">
+                <i data-lucide="network" class="w-5 h-5"></i>
+              </div>
+              <h3 class="editable text-lg font-bold text-slate-900 mb-3">
+                Сети и схемотехника
+              </h3>
+              <p class="editable text-sm text-slate-600 leading-relaxed mb-5">
+                Проектирование и настройка компьютерных сетей в Cisco Packet Tracer, моделирование электрических цепей в Tinkercad.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
+              <span class="editable px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Cisco Packet Tracer</span>
+              <span class="editable px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Tinkercad</span>
+              <span class="editable px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Локальные сети</span>
+            </div>
+          </div>
+
+          <!-- Карточка 3: Дизайн и веб -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col justify-between hover:border-brand-300 transition-colors">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-5">
+                <i data-lucide="figma" class="w-5 h-5"></i>
+              </div>
+              <h3 class="editable text-lg font-bold text-slate-900 mb-3">
+                Дизайн и веб
+              </h3>
+              <p class="editable text-sm text-slate-600 leading-relaxed mb-5">
+                Создание макетов и прототипов в Figma, обработка графики в Adobe Photoshop, вёрстка страниц на онлайн-конструкторах.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
+              <span class="editable px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Figma</span>
+              <span class="editable px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Adobe Photoshop</span>
+              <span class="editable px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Веб-конструкторы</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Блок «Личные качества (Soft Skills)» -->
+    <section id="soft-skills" class="py-14 sm:py-20 bg-white border-y border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Личные качества</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Soft Skills и подход к задачам</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="flex items-start gap-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+            </div>
+            <p class="editable text-sm sm:text-base font-medium text-slate-800 leading-snug">
+              Аналитический склад ума и системный подход к решению технических проблем.
+            </p>
+          </div>
+
+          <div class="flex items-start gap-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+            </div>
+            <p class="editable text-sm sm:text-base font-medium text-slate-800 leading-snug">
+              Внимательность к деталям и аккуратность в работе.
+            </p>
+          </div>
+
+          <div class="flex items-start gap-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+            </div>
+            <p class="editable text-sm sm:text-base font-medium text-slate-800 leading-snug">
+              Дисциплинированность, стрессоустойчивость и быстрая обучаемость.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Блок «Контакты» -->
+    <section id="contacts" class="py-14 sm:py-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-8">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
+              <i data-lucide="contact" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Контакты</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Свяжитесь со мной удобным способом</p>
+            </div>
+          </div>
+          <p class="no-print text-xs text-slate-400">
+            Нажмите на контакт, чтобы скопировать, или измените через кнопку «Редактировать текст»
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <!-- Город -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <i data-lucide="map-pin" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Город</p>
+              <p class="editable text-base font-bold text-slate-900 mt-0.5">г. Сургут</p>
+            </div>
+          </div>
+
+          <!-- Telegram -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex items-center justify-between gap-3 group hover:border-brand-300 transition-colors">
+            <div class="flex items-center gap-4 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <i data-lucide="send" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Telegram</p>
+                <p id="tg-value" class="editable text-base font-bold text-slate-900 mt-0.5 truncate">@petr_nosov</p>
+              </div>
+            </div>
+            <button type="button" onclick="copyContact('tg-value', 'Telegram скопирован')" title="Скопировать Telegram" class="no-print p-2.5 rounded-xl text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors shrink-0 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Email -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex items-center justify-between gap-3 group hover:border-brand-300 transition-colors">
+            <div class="flex items-center gap-4 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                <i data-lucide="mail" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Email</p>
+                <p id="email-value" class="editable text-base font-bold text-slate-900 mt-0.5 truncate">nosov.petr@example.com</p>
+              </div>
+            </div>
+            <button type="button" onclick="copyContact('email-value', 'Email скопирован')" title="Скопировать Email" class="no-print p-2.5 rounded-xl text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors shrink-0 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Футер -->
+  <footer class="bg-white border-t border-slate-200/80 py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <p class="editable">© 2026 Носов Пётр Дмитриевич • Резюме выпускника СПК</p>
+      <a href="#" class="no-print inline-flex items-center gap-1.5 text-slate-500 hover:text-brand-600 font-medium transition-colors">
+        <span>Наверх</span>
+        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // Инициализация иконок Lucide
+    lucide.createIcons();
+
+    // Мобильное меню
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Всплывающее уведомление (Toast)
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-6', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-6', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2500);
+    }
+
+    // Копирование контактов через document.execCommand('copy')
+    function copyContact(elementId, successText) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const textToCopy = el.innerText.trim();
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = textToCopy;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+
+      try {
+        document.execCommand('copy');
+        showToast(`${successText}: ${textToCopy}`);
+      } catch (err) {
+        showToast('Не удалось скопировать текст');
+      } finally {
+        document.body.removeChild(tempInput);
+      }
+    }
+
+    // Переключение режима редактирования текста прямо на странице
+    const toggleEditBtn = document.getElementById('toggle-edit-btn');
+    const editBtnText = document.getElementById('edit-btn-text');
+    const editIcon = document.getElementById('edit-icon');
+    const editableElements = document.querySelectorAll('.editable');
+    let isEditing = false;
+
+    toggleEditBtn.addEventListener('click', () => {
+      isEditing = !isEditing;
+
+      editableElements.forEach(el => {
+        el.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+      });
+
+      if (isEditing) {
+        toggleEditBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+        toggleEditBtn.classList.add('bg-brand-600', 'text-white', 'border-brand-600');
+        editIcon.classList.remove('text-brand-600');
+        editIcon.classList.add('text-white');
+        editBtnText.textContent = 'Сохранить изменения';
+        showToast('Режим редактирования включён — кликните на любой текст');
+      } else {
+        toggleEditBtn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+        toggleEditBtn.classList.remove('bg-brand-600', 'text-white', 'border-brand-600');
+        editIcon.classList.add('text-brand-600');
+        editIcon.classList.remove('text-white');
+        editBtnText.textContent = 'Редактировать текст';
+        showToast('Изменения сохранены на странице');
+      }
+    });
+  </script>
+</body>
+</html>
